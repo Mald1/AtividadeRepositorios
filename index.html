@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURAL_CORE // Cyberpunk Software House</title>
+    <style>
+        /* ==========================================================================
+           1. CORE VARIABLES & RESETS
+           ========================================================================== */
+        :root {
+            --bg-dark: #050508;
+            --bg-card: rgba(15, 15, 26, 0.75);
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff0055;
+            --neon-purple: #9d00ff;
+            --neon-yellow: #fcee0a;
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --border-color: rgba(0, 243, 255, 0.2);
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --glitch-speed: 2s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(157, 0, 255, 0.15), transparent 70%),
+                linear-gradient(to bottom, rgba(5, 5, 8, 0.8), rgba(5, 5, 8, 0.95));
+            background-attachment: fixed;
+        }
+
+        /* Scanline Overlay Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.03),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.03)
+            );
+            background-size: 100% 4px, 6px 100%;
+            z-index: 999;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Grid Background Overlay */
+        .cyber-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(to right, rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Container Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ==========================================================================
+           2. TYPOGRAPHY & GLITCH EFFECTS
+           ========================================================================== */
+        .mono {
+            font-family: var(--font-mono);
+        }
+
+        .text-cyan { color: var(--neon-cyan); }
+        .text-magenta { color: var(--neon-magenta); }
+        .text-yellow { color: var(--neon-yellow); }
+
+        /* Cyberpunk Glitch Text */
+        .glitch-title {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            position: relative;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+            color: var(--text-main);
+        }
+
+        .glitch-title::before,
+        .glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            clip: rect(0, 0, 0, 0);
+        }
+
+        .glitch-title::before {
+            left: -2px;
+            text-shadow: 2px 0 var(--neon-magenta);
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+
+        .glitch-title::after {
+            left: 2px;
+            text-shadow: -2px 0 var(--neon-cyan);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip: rect(20px, 9999px, 15px, 0); }
+            20% { clip: rect(50px, 9999px, 80px, 0); }
+            40% { clip: rect(10px, 9999px, 40px, 0); }
+            60% { clip: rect(70px, 9999px, 20px, 0); }
+            80% { clip: rect(30px, 9999px, 60px, 0); }
+            100% { clip: rect(90px, 9999px, 5px, 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(80px, 9999px, 10px, 0); }
+            20% { clip: rect(10px, 9999px, 30px, 0); }
+            40% { clip: rect(60px, 9999px, 90px, 0); }
+            60% { clip: rect(20px, 9999px, 50px, 0); }
+            80% { clip: rect(40px, 9999px, 70px, 0); }
+            100% { clip: rect(30px, 9999px, 20px, 0); }
+        }
+
+        /* Section Headers */
+        .section-header {
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .section-header .tag {
+            font-family: var(--font-mono);
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            border-bottom: 2px solid var(--neon-magenta);
+            padding-bottom: 8px;
+        }
+
+        /* ==========================================================================
+           3. BUTTONS & UI COMPONENTS
+           ========================================================================== */
+        .cyber-btn {
+            position: relative;
+            display: inline-block;
+            padding: 14px 32px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--bg-dark);
+            background: var(--neon-cyan);
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            transition: all 0.2s ease;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+
+        .cyber-btn:hover {
+            background: var(--neon-magenta);
+            color: #fff;
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .cyber-btn-outline {
+            background: transparent;
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+            box-shadow: none;
+        }
+
+        .cyber-btn-outline:hover {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+
+        .cyber-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            position: relative;
+            backdrop-filter: blur(8px);
+            clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+            transition: all 0.3s ease;
+        }
+
+        .cyber-card:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .cyber-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--neon-cyan);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .cyber-card:hover::before {
+            opacity: 1;
+        }
+
+        /* ==========================================================================
+           4. NAVBAR
+           ========================================================================== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            padding: 16px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-mono);
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        /* ==========================================================================
+           5. HERO SECTION
+           ========================================================================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px;
+            position: relative;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-mono);
+            color: var(--neon-cyan);
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-subtitle::before {
+            content: "";
+            display: inline-block;
+            width: 12px; height: 12px;
+            background: var(--neon-magenta);
+            box-shadow: 0 0 10px var(--neon-magenta);
+        }
+
+        .hero p.description {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin: 24px 0 40px 0;
+            max-width: 600px;
+        }
+
+        .hero-ctas {
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Interactive Terminal Card */
+        .terminal-box {
+            background: rgba(10, 10, 18, 0.9);
+            border: 1px solid var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15);
+            border-radius: 4px;
+            overflow: hidden;
+            font-family: var(--font-mono);
+        }
+
+        .terminal-header {
+            background: rgba(0, 243, 255, 0.1);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            color: var(--neon-cyan);
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .terminal-body {
+            padding: 20px;
+            font-size: 0.85rem;
+            color: #a0aec0;
+            min-height: 250px;
+        }
+
+        .terminal-line {
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+
+        .prompt { color: var(--neon-magenta); }
+        .cmd { color: var(--neon-yellow); }
+        .out { color: var(--neon-cyan); }
+
+        /* ==========================================================================
+           6. ABOUT / VISION
+           ========================================================================== */
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-family: var(--font-mono);
+            color: var(--neon-cyan);
+            margin-bottom: 8px;
+        }
+
+        /* ==========================================================================
+           7. SERVICES / PRICING CATALOG
+           ========================================================================== */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .service-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .service-card.featured {
+            border-color: var(--neon-magenta);
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.2);
+        }
+
+        .service-card.featured::after {
+            content: "POPULAR_RUN";
+            position: absolute;
+            top: 15px; right: 15px;
+            background: var(--neon-magenta);
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .service-header {
+            margin-bottom: 20px;
+        }
+
+        .service-title {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .service-price {
+            font-family: var(--font-mono);
+            font-size: 1.8rem;
+            color: var(--neon-yellow);
+            margin-bottom: 16px;
+        }
+
+        .service-price span {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .service-features {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .service-features li {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .service-features li::before {
+            content: ">>";
+            font-family: var(--font-mono);
+            color: var(--neon-cyan);
+        }
+
+        /* ==========================================================================
+           8. PORTFOLIO / CASES
+           ========================================================================== */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .project-tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--neon-magenta);
+            border: 1px solid var(--neon-magenta);
+            padding: 2px 8px;
+            margin-bottom: 12px;
+        }
+
+        /* ==========================================================================
+           9. CONTACT & FOOTER
+           ========================================================================== */
+        .contact-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .cyber-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+        }
+
+        .cyber-input {
+            background: rgba(5, 5, 8, 0.8);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .cyber-input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+        }
+
+        textarea.cyber-input {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding: 40px 0;
+            margin-top: 100px;
+            background: rgba(5, 5, 8, 0.9);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================================================
+           10. RESPONSIVE DESIGN
+           ========================================================================== */
+        @media (max-width: 900px) {
+            .hero-grid, .about-grid, .portfolio-grid, .contact-box {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none; /* Can be expanded via JS if needed */
+            }
+
+            .glitch-title {
+                font-size: 2.5rem;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cyberpunk Grid Overlay -->
+    <div class="cyber-grid"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">NEURAL<span class="text-cyan">_CORE</span></a>
+            <ul class="nav-links">
+                <li><a href="#about">// Visão</a></li>
+                <li><a href="#services">// Serviços</a></li>
+                <li><a href="#portfolio">// Cases</a></li>
+                <li><a href="#contact">// Jack_In</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero container">
+        <div class="hero-grid">
+            <div>
+                <div class="hero-subtitle">SYSTEM.INITIALIZE(2026)</div>
+                <h1 class="glitch-title" data-text="JACKING INTO THE NEXT MATRIX">JACKING INTO THE NEXT MATRIX</h1>
+                <p class="description">
+                    Forjamos sistemas resilientes, arquiteturas descentralizadas e interfaces neurais de altíssima performance. Rompemos o código convencional para entregar o futuro do software hoje.
+                </p>
+                <div class="hero-ctas">
+                    <a href="#services" class="cyber-btn">EXECUTAR PROTOCOLO</a>
+                    <a href="#contact" class="cyber-btn cyber-btn-outline">INICIAR CONEXÃO</a>
+                </div>
+            </div>
+
+            <!-- Terminal Simulador Interativo -->
+            <div class="terminal-box">
+                <div class="terminal-header">
+                    <span>NEURAL_SHELL v4.02</span>
+                    <div class="terminal-dots">
+                        <div class="dot" style="background:#ff0055"></div>
+                        <div class="dot" style="background:#fcee0a"></div>
+                        <div class="dot" style="background:#00f3ff"></div>
+                    </div>
+                </div>
+                <div class="terminal-body" id="terminal-content">
+                    <div class="terminal-line"><span class="prompt">root@neuralcore:~#</span> <span class="cmd">status --all</span></div>
+                    <div class="terminal-line"><span class="out">[OK] Quantum Core Encrypted</span></div>
+                    <div class="terminal-line"><span class="out">[OK] Neural Engine Online (99.99%)</span></div>
+                    <div class="terminal-line"><span class="prompt">root@neuralcore:~#</span> <span class="cmd">run security_scan.sh</span></div>
+                    <div class="terminal-line"><span class="out">> Zero vulnerabilities detected. Grid operational.</span></div>
+                    <div class="terminal-line"><span class="prompt">root@neuralcore:~#</span> <span id="typing-text"></span><span style="animation: blink 1s infinite">_</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="container section-padding" style="padding-top: 100px;">
+        <div class="section-header">
+            <span class="tag">// 01. VISÃO_E_CÓDIGO</span>
+            <h2>SUPREMACIA DIGITAL</h2>
+        </div>
+
+        <div class="about-grid">
+            <div class="cyber-card">
+                <div class="stat-number">99.9%</div>
+                <h3 class="mono text-cyan" style="margin-bottom: 8px;">Uptime Inviolável</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    Sistemas construídos para resistir a ataques massivos, oscilações na rede e picos de demanda sem perder nem um milissegundo.
+                </p>
+            </div>
+
+            <div class="cyber-card">
+                <div class="stat-number">&lt;10ms</div>
+                <h3 class="mono text-magenta" style="margin-bottom: 8px;">Latência Ultra-Baixa</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    Engenharia de dados otimizada ao nível de máquina para garantir respostas instantâneas na fronteira da tecnologia.
+                </p>
+            </div>
+
+            <div class="cyber-card">
+                <div class="stat-number">ZERO</div>
+                <h3 class="mono text-yellow" style="margin-bottom: 8px;">Compromisso com o Comum</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    Rejeitamos templates padronizados. Cada linha de código é forjada sob medida para maximizar disrupção e autoridade no mercado.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES / CATALOG SECTION -->
+    <section id="services" class="container section-padding" style="padding-top: 100px;">
+        <div class="section-header">
+            <span class="tag">// 02. MATRIZ_DE_SERVIÇOS</span>
+            <h2>CATÁLOGO DE EXECUÇÃO</h2>
+        </div>
+
+        <div class="services-grid">
+            <!-- Service 1: Site Pequeno -->
+            <div class="cyber-card service-card">
+                <div>
+                    <div class="service-header">
+                        <h3 class="service-title text-cyan">GRID_NODE</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;" class="mono">Site Landing / Single Page</p>
+                    </div>
+                    <div class="service-price">R$ 2.500 <span>/ node</span></div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Presença digital cirúrgica de alta conversão. Ideal para lançamento rápido de produtos ou marcas no mercado.</p>
+                    <ul class="service-features">
+                        <li>Design Cyberpunk / Futurista Exclusivo</li>
+                        <li>Otimização Ultra-Fast (Core Web Vitals 100)</li>
+                        <li>SEO de Alta Precisão</li>
+                        <li>Integração com APIs de Contato / Leads</li>
+                    </ul>
+                </div>
+                <a href="#contact" class="cyber-btn cyber-btn-outline" style="width: 100%; text-align: center;">SOLICITAR RUN</a>
+            </div>
+
+            <!-- Service 2: Site Médio (Featured) -->
+            <div class="cyber-card service-card featured">
+                <div>
+                    <div class="service-header">
+                        <h3 class="service-title text-magenta">CYBER_NEXUS</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;" class="mono">Aplicações Web / CMS Personalizado</p>
+                    </div>
+                    <div class="service-price">R$ 7.800 <span>/ system</span></div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Plataforma completa multi-páginas com gerenciamento de conteúdo e painel administrativo sob medida.</p>
+                    <ul class="service-features">
+                        <li>Tudo do pacote GRID_NODE</li>
+                        <li>Painel Administrativo Customizado</li>
+                        <li>Autenticação de Usuários Criptografada</li>
+                        <li>Arquitetura Serverless Escalonável</li>
+                    </ul>
+                </div>
+                <a href="#contact" class="cyber-btn" style="width: 100%; text-align: center;">INICIAR PROJETO</a>
+            </div>
+
+            <!-- Service 3: Consultoria -->
+            <div class="cyber-card service-card">
+                <div>
+                    <div class="service-header">
+                        <h3 class="service-title text-yellow">ARCHITECT_MIND</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;" class="mono">Consultoria em Tecnologia</p>
+                    </div>
+                    <div class="service-price">R$ 450 <span>/ hora</span></div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Análise estratégica de arquitetura de software, escolha de stack e refatoração para escalabilidade bruta.</p>
+                    <ul class="service-features">
+                        <li>Auditoria de Código & Arquitetura</li>
+                        <li>Plano de Migração para Cloud Native</li>
+                        <li>Otimização de Custos de Infraestrutura</li>
+                        <li>Mentoria Técnica de Engenharia</li>
+                    </ul>
+                </div>
+                <a href="#contact" class="cyber-btn cyber-btn-outline" style="width: 100%; text-align: center;">AGENDAR SESSÃO</a>
+            </div>
+
+            <!-- Service 4: Segurança -->
+            <div class="cyber-card service-card">
+                <div>
+                    <div class="service-header">
+                        <h3 class="service-title text-cyan">BLACKHAT_SHIELD</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;" class="mono">Análise de Segurança & Pentest</p>
+                    </div>
+                    <div class="service-price">R$ 5.200 <span>/ audit</span></div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Identificação e neutralização proativa de falhas de segurança antes que hackers maliciosos as explorem.</p>
+                    <ul class="service-features">
+                        <li>Pentest de Aplicação Web & APIs</li>
+                        <li>Relatório de Vulnerabilidades OWASP Top 10</li>
+                        <li>Plano Cirúrgico de Remediação</li>
+                        <li>Certificado de Blindagem Digital</li>
+                    </ul>
+                </div>
+                <a href="#contact" class="cyber-btn cyber-btn-outline" style="width: 100%; text-align: center;">AUDITAR SISTEMA</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- PORTFOLIO / CASES -->
+    <section id="portfolio" class="container section-padding" style="padding-top: 100px;">
+        <div class="section-header">
+            <span class="tag">// 03. REGISTRO_DE_RUNS</span>
+            <h2>PROJECTS & OPERAÇÕES</h2>
+        </div>
+
+        <div class="portfolio-grid">
+            <div class="cyber-card">
+                <span class="project-tag">FINTECH // CRYPTO</span>
+                <h3 style="margin-bottom: 12px; font-size: 1.3rem;">PROJECT_VOID_EXCHANGE</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+                    Plataforma de negociação P2P em tempo real com processamento assíncrono de ordens e latência inferior a 5ms.
+                </p>
+                <a href="#contact" class="mono text-cyan" style="text-decoration: none; font-size: 0.85rem;">[VER DETALHES TÉCNICOS] &rarr;</a>
+            </div>
+
+            <div class="cyber-card">
+                <span class="project-tag">CYBERSECURITY // CLOUD</span>
+                <h3 style="margin-bottom: 12px; font-size: 1.3rem;">NEURAL_GUARD_SENTINEL</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+                    Sistema de detecção de intrusões baseado em aprendizado estatístico para infraestruturas críticas descentralizadas.
+                </p>
+                <a href="#contact" class="mono text-cyan" style="text-decoration: none; font-size: 0.85rem;">[VER DETALHES TÉCNICOS] &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT / FOOTER SECTION -->
+    <section id="contact" class="container section-padding" style="padding-top: 100px;">
+        <div class="section-header">
+            <span class="tag">// 04. CONEXÃO_DIRETA</span>
+            <h2>JACK IN // FALE CONOSCO</h2>
+        </div>
+
+        <div class="cyber-card contact-box">
+            <div>
+                <h3 class="mono text-cyan" style="font-size: 1.5rem; margin-bottom: 16px;">PRONTO PARA ROMPER A MATRIZ?</h3>
+                <p style="color: var(--text-muted); margin-bottom: 24px;">
+                    Envie os parâmetros do seu projeto. Nossa equipe de engenheiros responderá em menos de 2 horas úteis.
+                </p>
+                
+                <div class="mono" style="font-size: 0.9rem; color: var(--text-main);">
+                    <p style="margin-bottom: 8px;"><strong>FREQ:</strong> contact@neuralcore.io</p>
+                    <p style="margin-bottom: 8px;"><strong>GRID_ID:</strong> 0x7F90A...B84</p>
+                    <p><strong>ENCRYPTION:</strong> RSA 4096-bit Active</p>
+                </div>
+            </div>
+
+            <form class="cyber-form" onsubmit="event.preventDefault(); alert('[SYSTEM]: Mensagem transmitida com sucesso através da malha neural.');">
+                <div class="form-group">
+                    <label>Identificador // Nome</label>
+                    <input type="text" class="cyber-input" placeholder="ex: Alex Mercer" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Canal de Comunicação // Email</label>
+                    <input type="email" class="cyber-input" placeholder="ex: alex@matrix.io" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Parâmetros da Missão // Mensagem</label>
+                    <textarea class="cyber-input" placeholder="Descreva os requisitos do software..." required></textarea>
+                </div>
+
+                <button type="submit" class="cyber-btn" style="width: 100%;">TRANSMITIR DADOS</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container footer-content">
+            <div>
+                © 2026 NEURAL_CORE. All codes executed under license.
+            </div>
+            <div>
+                <span class="text-cyan">STATUS: GRID_ONLINE</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT VANILLA -->
+    <script>
+        // Terminal Typing Effect
+        const typingElement = document.getElementById('typing-text');
+        const commands = [
+            'initiating neural_handshake...',
+            'loading custom_architectures...',
+            'ready to build software house.'
+        ];
+        let cmdIdx = 0;
+        let charIdx = 0;
+
+        function typeCommand() {
+            if (cmdIdx < commands.length) {
+                if (charIdx < commands[cmdIdx].length) {
+                    typingElement.textContent += commands[cmdIdx].charAt(charIdx);
+                    charIdx++;
+                    setTimeout(typeCommand, 50);
+                } else {
+                    setTimeout(eraseCommand, 2000);
+                }
+            } else {
+                cmdIdx = 0;
+                setTimeout(typeCommand, 500);
+            }
+        }
+
+        function eraseCommand() {
+            if (charIdx > 0) {
+                typingElement.textContent = commands[cmdIdx].substring(0, charIdx - 1);
+                charIdx--;
+                setTimeout(eraseCommand, 30);
+            } else {
+                cmdIdx++;
+                setTimeout(typeCommand, 500);
+            }
+        }
+
+        // Start typing on load
+        document.addEventListener('DOMContentLoaded', typeCommand);
+    </script>
+</body>
+</html>
