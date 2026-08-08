@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfólio | Desenvolvedor Júnior</title>
+    <style>
+        :root {
+            --bg-color: #0f172a; /* Slate 900 */
+            --surface-color: #1e293b; /* Slate 800 */
+            --surface-hover: #334155; /* Slate 700 */
+            --text-primary: #f8fafc; /* Slate 50 */
+            --text-secondary: #94a3b8; /* Slate 400 */
+            --primary-color: #3b82f6; /* Blue 500 */
+            --accent-color: #8b5cf6; /* Violet 500 */
+            --gold: #fbbf24; /* Amber 400 */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Tipografia */
+        h1, h2, h3 {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navbar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: -1px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 0;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            letter-spacing: -1.5px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px auto;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39);
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--surface-hover);
+            margin-left: 15px;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-secondary);
+            background-color: var(--surface-color);
+        }
+
+        /* Sections Globais */
+        .section-padding {
+            padding: 100px 0;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--surface-color);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        /* Card OBR (Destaque) */
+        .card-gold {
+            background: linear-gradient(145deg, #1e293b, #27272a);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-gold::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+        }
+
+        .card-gold h3 {
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+        }
+
+        /* Habilidades (Tags) */
+        .skills-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .skill-tag {
+            background-color: var(--bg-color);
+            border: 1px solid var(--surface-hover);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .skill-tag:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* Resumo Tech */
+        .tech-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .nav-links {
+                display: none; /* Simplificado para mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Navegação -->
+        <nav>
+            <div class="logo">João<span class="gradient-text">Maldonado</span></div>
+            <div class="nav-links">
+                <a href="#sobre">Sobre</a>
+                <a href="#diferenciais">Diferenciais</a>
+                <a href="#habilidades">Tech Stack</a>
+                <a href="#contato">Contato</a>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <header class="hero">
+            <span class="hero-badge">Disponível para oportunidades</span>
+            <h1>Construindo o futuro na nuvem com <span class="gradient-text">Lógica e Alta Performance</span></h1>
+            <p>Desenvolvedor Júnior unindo a base científica de Sistemas de Informação, a agilidade do SENAI e a lógica premiada na robótica para criar soluções escaláveis na AWS e Google Cloud.</p>
+            
+            <div>
+                <a href="#contato" class="btn btn-primary">Fale comigo</a>
+                <a href="https://github.com/seugithub" target="_blank" class="btn btn-secondary">Ver GitHub</a>
+            </div>
+        </header>
+
+        <!-- A Proposta de Valor (O que o Diretor quer ler) -->
+        <section id="sobre" class="section-padding" style="padding-top: 0;">
+            <div class="grid-2">
+                <div>
+                    <h2 style="font-size: 2rem; margin-bottom: 20px;">Por que me contratar?</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 15px;">
+                        Ao contrário do perfil júnior tradicional, minha jornada combina a execução prática exigida pelo mercado com fundamentos teóricos sólidos. 
+                    </p>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        Pelo <strong>SENAI (ADS)</strong>, aprendi a entregar código funcional, modelar bancos de dados e versionar projetos com excelência. Pela graduação em <strong>Sistemas de Informação</strong>, entendo a arquitetura, visão de negócio e escalabilidade.
+                    </p>
+                    <ul style="list-style: none; color: var(--text-primary);">
+                        <li style="margin-bottom: 10px;">✓ <strong>Cloud Native:</strong> Experiência provisionando infraestrutura em AWS e GCP.</li>
+                        <li style="margin-bottom: 10px;">✓ <strong>Backend Focado:</strong> Construção de APIs RESTful e microsserviços.</li>
+                        <li style="margin-bottom: 10px;">✓ <strong>Curva de Aprendizado Rápida:</strong> Treinado para absorver novas tecnologias sob demanda.</li>
+                    </ul>
+                </div>
+                
+                <!-- Card Destaque OBR -->
+                <div class="card card-gold">
+                    <h3 style="margin-bottom: 15px;">🥇 Medalhista de Ouro - OBR</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 15px; font-size: 0.95rem;">
+                        <strong>Olimpíada Brasileira de Robótica</strong>
+                    </p>
+                    <p style="color: #d4d4d8; font-size: 0.95rem;">
+                        <strong>O que isso significa para sua empresa?</strong><br>
+                        Fui testado em um ambiente de extrema pressão competitiva. Ser medalhista de ouro exige mais do que saber programar; exige pensamento crítico, criação de algoritmos eficientes para tomada de decisão em tempo real, capacidade de calibração de sistemas e, acima de tudo, <strong>resolução implacável de problemas lógicos</strong>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech Stack -->
+        <section id="habilidades" class="section-padding">
+            <h2 class="section-title">Minha Tech Stack</h2>
+            
+            <div class="grid-3">
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;">☁️ Cloud & DevOps</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Deploy, provisionamento e arquitetura serverless.</p>
+                    <div class="skills-wrapper">
+                        <span class="skill-tag">Amazon Web Services (AWS)</span>
+                        <span class="skill-tag">Google Cloud (GCP)</span>
+                        <span class="skill-tag">Docker</span>
+                        <span class="skill-tag">Linux</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;">⚙️ Backend & APIs</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Lógica de negócios e integração de sistemas.</p>
+                    <div class="skills-wrapper">
+                        <span class="skill-tag">Node.js</span>
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">APIs REST</span>
+                        <span class="skill-tag">Arquitetura MVC</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;">🗄️ Dados & Ferramentas</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Modelagem, persistência e versionamento.</p>
+                    <div class="skills-wrapper">
+                        <span class="skill-tag">PostgreSQL</span>
+                        <span class="skill-tag">MySQL</span>
+                        <span class="skill-tag">Git / GitHub</span>
+                        <span class="skill-tag">Postman</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experiência / Formação -->
+        <section class="section-padding">
+            <h2 class="section-title">Formação Acadêmica</h2>
+            <div class="card" style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="color: var(--primary-color);">Bacharelado em Sistemas de Informação</h3>
+                        <p style="color: var(--text-secondary);">UNOESTE • Previsão de Formação: 2026</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="color: var(--primary-color);">Técnico em Análise e Desenvolvimento de Sistemas</h3>
+                        <p style="color: var(--text-secondary);">SENAI • Concluído</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contato CTA -->
+        <section id="contato" class="section-padding" style="text-align: center; background: linear-gradient(180deg, var(--bg-color) 0%, var(--surface-color) 100%); border-radius: 24px; padding: 60px 20px; margin-bottom: 60px;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 20px;">Pronto para agregar valor ao seu time?</h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 30px auto;">
+                Estou em busca da minha próxima oportunidade como Desenvolvedor Júnior. Se você procura alguém com base lógica forte e vontade de resolver problemas reais, vamos conversar.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                <a href="mailto:seuemail@email.com" class="btn btn-primary">✉️ seuemail@email.com</a>
+                <a href="https://linkedin.com/in/seuperfil" target="_blank" class="btn btn-secondary" style="background: #0a66c2; color: white; border: none;">In LinkedIn</a>
+                <a href="https://wa.me/5511999999999" target="_blank" class="btn btn-secondary" style="background: #25d366; color: white; border: none;">📱 WhatsApp</a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>© 2024 João Pedro M. Desenvolvido com foco em performance.</p>
+        </footer>
+    </div>
+
+</body>
+</html>
